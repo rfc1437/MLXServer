@@ -81,6 +81,16 @@ struct ModelConfig: Identifiable, Hashable {
             defaultGenerationSettings: .technicalDefault
         ),
         ModelConfig(
+            id: "gemma-4",
+            repoId: "mlx-community/gemma-4-e4b-it-4bit",
+            displayName: "Gemma 4 E4B",
+            contextLength: 128_000,
+            loaderKinds: [.vlm],
+            supportsImages: true,
+            supportsTools: true,
+            defaultGenerationSettings: .technicalDefault
+        ),
+        ModelConfig(
             id: "qwen",
             repoId: "mlx-community/Qwen3.5-4B-MLX-4bit",
             displayName: "Qwen3.5 4B",
