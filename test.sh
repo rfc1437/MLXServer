@@ -21,6 +21,7 @@ XCODEBUILD_ARGS=(
     -scheme MLXServer
     -destination "$DESTINATION"
     -configuration "$CONFIG"
+    -skipMacroValidation
     SYMROOT="$BUILD_DIR"
 )
 

@@ -19,6 +19,7 @@ xcodebuild \
     -scheme MLXServer \
     -destination 'platform=macOS' \
     -configuration "$CONFIG" \
+    -skipMacroValidation \
     SYMROOT="$BUILD_DIR" \
     build 2>&1 | \
     grep -E "(CompileSwift .* 'MLXServer'|error:|warning:.*MLXServer/|BUILD )" | \

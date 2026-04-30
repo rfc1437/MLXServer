@@ -1,24 +1,18 @@
 import Foundation
-import Hub
+import HuggingFace
 import MLX
+import MLXHuggingFace
 import MLXLLM
 import MLXLMCommon
 import MLXVLM
+import Tokenizers
 
 /// Manages model loading, switching, and generation.
 @Observable
 @MainActor
 final class ModelManager {
 
-    /// HubApi with blob cache disabled to avoid storing every model twice.
-    /// swift-huggingface defaults to caching in both huggingface/hub/ (snapshots)
-    /// AND models/ (content-addressed blobs). We only need the snapshots.
-    /// Must use the same downloadBase as defaultHubApi (.cachesDirectory) so
-    /// LocalModelResolver can find downloaded models.
-    private static let hub: HubApi = {
-        let cachesDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
-        return HubApi(downloadBase: cachesDir, cache: nil)
-    }()
+    private static let hubClient = HubClient.default
 
     var currentModel: ModelConfig?
     var availableModels: [ModelConfig]
@@ -235,13 +229,15 @@ final class ModelManager {
                 switch loaderKind {
                 case .llm:
                     return try await LLMModelFactory.shared.loadContainer(
-                        hub: Self.hub,
+                        from: #hubDownloader(Self.hubClient),
+                        using: #huggingFaceTokenizerLoader(),
                         configuration: configuration,
                         progressHandler: progressHandler
                     )
                 case .vlm:
                     return try await VLMModelFactory.shared.loadContainer(
-                        hub: Self.hub,
+                        from: #hubDownloader(Self.hubClient),
+                        using: #huggingFaceTokenizerLoader(),
                         configuration: configuration,
                         progressHandler: progressHandler
                     )
