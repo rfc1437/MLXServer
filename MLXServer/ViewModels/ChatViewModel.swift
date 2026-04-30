@@ -88,18 +88,19 @@ final class ChatViewModel {
             let thinkingContext: [String: any Sendable]? = generationSettings.thinkingEnabled
                 ? nil
                 : ["enable_thinking": false]
+            // NOTE: repetition / presence / frequency penalties are intentionally
+            // not forwarded to GenerateParameters. mlx-swift-lm 3.31.3's
+            // PenaltyProcessor uses TokenRing.loadPrompt, which assumes a 1-D
+            // prompt MLXArray. VLM models (Gemma3, Qwen-VL, …) hand it a 2-D
+            // [1, N] tokens array, so the ring buffer ends up the wrong size and
+            // every later MLX.where in TokenRing.append crashes via fatalError.
+            // Re-enable once upstream fixes TokenRing to flatten the prompt.
             let generateParameters = GenerateParameters(
                 maxTokens: generationSettings.maxTokens,
                 temperature: Float(generationSettings.temperature),
                 topP: Float(generationSettings.topP),
                 topK: generationSettings.topK,
-                minP: Float(generationSettings.minP),
-                repetitionPenalty: generationSettings.repetitionPenalty.map(Float.init),
-                repetitionContextSize: 128,
-                presencePenalty: generationSettings.presencePenalty.map(Float.init),
-                presenceContextSize: 128,
-                frequencyPenalty: generationSettings.frequencyPenalty.map(Float.init),
-                frequencyContextSize: 128
+                minP: Float(generationSettings.minP)
             )
             let history = conversation.messages.compactMap(historyMessage(from:))
             if history.isEmpty {

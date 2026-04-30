@@ -51,10 +51,13 @@ enum LocalModelResolver {
             print("[LocalModelResolver]   Found \(snapshotDirs.count) snapshots")
             for snapshotDir in snapshotDirs where isDirectory(snapshotDir) {
                 let configPath = snapshotDir.appendingPathComponent("config.json")
-                if FileManager.default.fileExists(atPath: configPath.path) {
-                    print("[LocalModelResolver]   Found valid snapshot: \(snapshotDir.path)")
-                    return snapshotDir
+                guard FileManager.default.fileExists(atPath: configPath.path) else { continue }
+                guard hasCompleteWeights(at: snapshotDir) else {
+                    print("[LocalModelResolver]   Snapshot missing weight files (incomplete download): \(snapshotDir.path)")
+                    continue
                 }
+                print("[LocalModelResolver]   Found valid snapshot: \(snapshotDir.path)")
+                return snapshotDir
             }
         }
 
@@ -155,12 +158,36 @@ enum LocalModelResolver {
     }
 
     private static func containsModelArtifacts(at directory: URL) -> Bool {
-        let requiredPaths = [
-            directory.appendingPathComponent("config.json").path,
-            directory.appendingPathComponent("model.safetensors").path,
-            directory.appendingPathComponent("model.safetensors.index.json").path,
-        ]
-        return requiredPaths.contains { FileManager.default.fileExists(atPath: $0) }
+        let configExists = FileManager.default.fileExists(
+            atPath: directory.appendingPathComponent("config.json").path
+        )
+        return configExists && hasCompleteWeights(at: directory)
+    }
+
+    /// Returns true when the snapshot has the actual weight files on disk:
+    /// either a single `model.safetensors`, or every shard listed in
+    /// `model.safetensors.index.json`. Returns false for partial/interrupted downloads.
+    static func hasCompleteWeights(at directory: URL) -> Bool {
+        let fm = FileManager.default
+        let single = directory.appendingPathComponent("model.safetensors")
+        if fm.fileExists(atPath: single.path) {
+            return true
+        }
+
+        let indexURL = directory.appendingPathComponent("model.safetensors.index.json")
+        guard fm.fileExists(atPath: indexURL.path),
+              let data = try? Data(contentsOf: indexURL),
+              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let weightMap = json["weight_map"] as? [String: Any]
+        else {
+            return false
+        }
+
+        let shardNames = Set(weightMap.values.compactMap { $0 as? String })
+        guard !shardNames.isEmpty else { return false }
+        return shardNames.allSatisfy { name in
+            fm.fileExists(atPath: directory.appendingPathComponent(name).path)
+        }
     }
 
     /// Delete the local cache for a model so it will be re-downloaded next time.

@@ -25,8 +25,8 @@ final class ModelManager {
 
     // Download-specific state for the modal
     var isDownloading = false
-    var downloadFilesTotal: Int64 = 0
-    var downloadFilesCompleted: Int64 = 0
+    var downloadBytesTotal: Int64 = 0
+    var downloadBytesCompleted: Int64 = 0
     var downloadSpeed: Double = 0 // bytes/sec
 
     private var idleTimer: Timer?
@@ -87,8 +87,8 @@ final class ModelManager {
         isDownloading = false
         downloadProgress = 0
         loadingModelName = ""
-        downloadFilesTotal = 0
-        downloadFilesCompleted = 0
+        downloadBytesTotal = 0
+        downloadBytesCompleted = 0
         downloadSpeed = 0
     }
 
@@ -116,8 +116,8 @@ final class ModelManager {
         let needsDownload = !effectiveConfig.isLocal
         if needsDownload {
             isDownloading = true
-            downloadFilesTotal = 0
-            downloadFilesCompleted = 0
+            downloadBytesTotal = 0
+            downloadBytesCompleted = 0
             downloadSpeed = 0
         }
 
@@ -126,8 +126,8 @@ final class ModelManager {
                 Task { @MainActor in
                     self.downloadProgress = progress.fractionCompleted
                     if self.isDownloading {
-                        self.downloadFilesTotal = progress.totalUnitCount
-                        self.downloadFilesCompleted = progress.completedUnitCount
+                        self.downloadBytesTotal = progress.totalUnitCount
+                        self.downloadBytesCompleted = progress.completedUnitCount
                         if let speed = progress.userInfo[.throughputKey] as? Double {
                             self.downloadSpeed = speed
                         }

@@ -1,6 +1,7 @@
 {
     "chat.tools.terminal.autoApprove": {
         "./test.sh": true,
-        "setopt": true
+        "setopt": true,
+        "./build.sh": true
     }
 }

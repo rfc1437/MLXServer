@@ -20,9 +20,9 @@ struct DownloadModalView: View {
                     .progressViewStyle(.linear)
 
                 HStack {
-                    // Files progress
-                    if modelManager.downloadFilesTotal > 0 {
-                        Text("File \(modelManager.downloadFilesCompleted)/\(modelManager.downloadFilesTotal)")
+                    // Bytes progress
+                    if modelManager.downloadBytesTotal > 0 {
+                        Text("\(formatBytes(modelManager.downloadBytesCompleted)) / \(formatBytes(modelManager.downloadBytesTotal))")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
@@ -63,6 +63,19 @@ struct DownloadModalView: View {
             return String(format: "%.0f KB/s", bytesPerSec / 1024)
         } else {
             return String(format: "%.0f B/s", bytesPerSec)
+        }
+    }
+
+    private func formatBytes(_ bytes: Int64) -> String {
+        let value = Double(bytes)
+        if value >= 1_073_741_824 {
+            return String(format: "%.2f GB", value / 1_073_741_824)
+        } else if value >= 1_048_576 {
+            return String(format: "%.0f MB", value / 1_048_576)
+        } else if value >= 1024 {
+            return String(format: "%.0f KB", value / 1024)
+        } else {
+            return "\(bytes) B"
         }
     }
 }
